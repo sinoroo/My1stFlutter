@@ -1,21 +1,52 @@
 {
-  "name": "Flutter Android APK Builder",
-  "image": "mcr.microsoft.com/devcontainers/base:ubuntu-24.04",
+  "name": "Flutter Android (APK)",
+  "image": "mcr.microsoft.com/devcontainers/base:ubuntu-22.04",
+
+  // Gradle 빌드는 메모리를 많이 씁니다. 4코어/8GB 이상 머신을 요청합니다.
+  "hostRequirements": {
+    "cpus": 4,
+    "memory": "8gb",
+    "storage": "32gb"
+  },
+
   "features": {
-    "ghcr.io/devcontainers/features/java:1": { "version": "17", "installMaven": false, "installGradle": false }
-  },
-  "onCreateCommand": "bash .devcontainer/install-android.sh",
-  "containerEnv": {
-    "ANDROID_HOME": "/opt/android-sdk",
-    "ANDROID_SDK_ROOT": "/opt/android-sdk",
-    "PATH": "/opt/flutter/bin:/opt/android-sdk/cmdline-tools/latest/bin:/opt/android-sdk/platform-tools:${containerEnv:PATH}"
-  },
-  "customizations": {
-    "vscode": {
-      "extensions": ["Dart-Code.dart-code", "Dart-Code.flutter", "GitHub.copilot", "GitHub.copilot-chat"],
-      "settings": { "dart.flutterSdkPath": "/opt/flutter", "editor.formatOnSave": true }
+    // Android Gradle Plugin 8.x 는 JDK 17 이 필요합니다.
+    "ghcr.io/devcontainers/features/java:1": {
+      "version": "17",
+      "jdkDistro": "tem"
     }
   },
-  "remoteUser": "vscode",
-  "hostRequirements": { "cpus": 4, "memory": "8gb", "storage": "32gb" }
+
+  "containerEnv": {
+    "FLUTTER_HOME": "/home/vscode/flutter",
+    "ANDROID_HOME": "/home/vscode/android-sdk",
+    "ANDROID_SDK_ROOT": "/home/vscode/android-sdk"
+  },
+
+  "remoteEnv": {
+    "PATH": "${containerEnv:PATH}:/home/vscode/flutter/bin:/home/vscode/.pub-cache/bin:/home/vscode/android-sdk/cmdline-tools/latest/bin:/home/vscode/android-sdk/platform-tools"
+  },
+
+  // 웹 미리보기용 포트 (flutter run -d web-server --web-port 8080 --web-hostname 0.0.0.0)
+  "forwardPorts": [8080],
+  "portsAttributes": {
+    "8080": {
+      "label": "Flutter Web",
+      "onAutoForward": "openBrowser"
+    }
+  },
+
+  // 컨테이너가 처음 만들어질 때 한 번 실행됩니다.
+  "postCreateCommand": "bash .devcontainer/install-flutter.sh",
+
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "Dart-Code.dart-code",
+        "Dart-Code.flutter"
+      ]
+    }
+  },
+
+  "remoteUser": "vscode"
 }
