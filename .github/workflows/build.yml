@@ -1,4 +1,4 @@
-name: Build Flutter (Android & macOS)
+name: Build Flutter (Android, macOS & iOS)
 
 on:
   push:
@@ -72,4 +72,35 @@ jobs:
         with:
           name: app-release-macos
           path: build/macos-app.zip
+          retention-days: 14
+
+  build-ios:
+    runs-on: macos-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      - name: Build iOS app (unsigned)
+        run: flutter build ios --release --no-codesign
+
+      - name: Package unsigned .ipa
+        run: |
+          mkdir -p build/ios/ipa/Payload
+          cp -r build/ios/iphoneos/Runner.app build/ios/ipa/Payload/
+          cd build/ios/ipa && zip -r -q app-release-ios-unsigned.ipa Payload
+
+      - name: Upload iOS artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: app-release-ios
+          path: build/ios/ipa/app-release-ios-unsigned.ipa
           retention-days: 14
